@@ -1,0 +1,559 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: 摘要生成
+  use_icon_as_answer_icon: false
+kind: app
+version: 0.1.5
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        sourceType: start
+        targetType: document-extractor
+      id: 1771918690076-source-1771918702689-target
+      source: '1771918690076'
+      sourceHandle: source
+      target: '1771918702689'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: llm
+      id: 1771920119266-source-1771920733127-target
+      source: '1771920119266'
+      sourceHandle: source
+      target: '1771920733127'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: llm
+      id: 1771920733127-source-1771920988490-target
+      source: '1771920733127'
+      sourceHandle: source
+      target: '1771920988490'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: document-extractor
+        targetType: llm
+      id: 1771918702689-source-1771920119266-target
+      source: '1771918702689'
+      sourceHandle: source
+      target: '1771920119266'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: template-transform
+      id: 1771920988490-source-1771944722131-target
+      source: '1771920988490'
+      sourceHandle: source
+      target: '1771944722131'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: template-transform
+        targetType: http-request
+      id: 1771944722131-source-1771950225619-target
+      source: '1771944722131'
+      sourceHandle: source
+      target: '1771950225619'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: http-request
+        targetType: end
+      id: 1771950225619-source-1771942513919-target
+      source: '1771950225619'
+      sourceHandle: source
+      target: '1771942513919'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: 开始
+        type: start
+        variables:
+        - allowed_file_extensions: []
+          allowed_file_types:
+          - document
+          allowed_file_upload_methods:
+          - local_file
+          - remote_url
+          label: 文件
+          max_length: 48
+          options: []
+          required: true
+          type: file
+          variable: document
+        - label: 数字
+          max_length: 256
+          options: []
+          required: false
+          type: number
+          variable: word_count
+        - label: 下拉选项
+          max_length: 48
+          options:
+          - 正式学术
+          - 简洁明了
+          - 综述风格
+          required: true
+          type: select
+          variable: style
+      height: 142
+      id: '1771918690076'
+      position:
+        x: 80
+        y: 282
+      positionAbsolute:
+        x: 80
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        is_array_file: false
+        selected: false
+        title: 文档提取器
+        type: document-extractor
+        variable_selector:
+        - '1771918690076'
+        - document
+      height: 92
+      id: '1771918702689'
+      position:
+        x: 384
+        y: 282
+      positionAbsolute:
+        x: 384
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1771918702689'
+          - text
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: deepseek-chat
+          provider: deepseek
+        prompt_template:
+        - id: 090b6288-fdfc-436c-aa56-41e8c6994f17
+          role: system
+          text: 你是一位资深的学术论文分析专家，擅长快速识别论文类型和提取核心信息。请只输出JSON格式，不要有其他内容。
+        - id: 8b8dc218-f012-413c-81e7-97d30745c248
+          role: user
+          text: '请分析以下论文内容，提取关键信息：
+
+
+            论文内容：
+
+            {{#1771918702689.text#}}
+
+
+            请用JSON格式输出以下信息：
+
+            {
+
+              "paper_type": "研究型/综述型/理论型/应用型/案例分析型",
+
+              "research_field": "所属学科领域（如：计算机科学、生物医学等）",
+
+              "core_problem": "研究要解决的核心问题（50字以内）",
+
+              "methodology": "研究方法概述",
+
+              "main_results": "主要发现或成果",
+
+              "contribution": "创新点和学术贡献",
+
+              "conclusion": "研究结论"
+
+            }
+
+
+            注意：只输出JSON，不要有```json标记或其他文字。'
+        selected: false
+        title: LLM-智能分析
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 98
+      id: '1771920119266'
+      position:
+        x: 730.4484804478901
+        y: 282
+      positionAbsolute:
+        x: 730.4484804478901
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1771918702689'
+          - text
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: deepseek-chat
+          provider: deepseek
+        prompt_template:
+        - id: 40e8f3fb-5da4-41d5-95eb-8ed2e94d7cfd
+          role: system
+          text: 你是一位专业的中文学术论文摘要撰写专家。你撰写的摘要符合学术规范，逻辑清晰，语言精炼。
+        - id: 4cae2276-156d-4e7d-8056-4c88db37ef85
+          role: user
+          text: '基于以下论文分析结果和原文，撰写一篇规范的中文摘要。
+
+
+            【论文分析结果】
+
+            {{#1771920119266.text#}}
+
+
+            【论文原文】
+
+            {{#1771918702689.text#}}
+
+
+            【要求】
+
+            1. 字数严格控制在 {{#1771918690076.word_count#}}字左右（允许 ±10% 误差）
+
+            2. 结构必须包含：研究背景与目的 → 研究方法 → 主要结果 → 结论与意义
+
+            3. 使用学术规范语言，避免口语化表达
+
+            4. 突出创新性和学术价值，体现研究意义
+
+            5. 不要出现"本文"、"本研究"、"笔者"等第一人称表述
+
+            6. 摘要应独立成篇，不依赖论文其他部分即可理解
+
+
+            请直接输出摘要正文，不要加"摘要"标题，不要有任何额外说明。'
+        selected: false
+        title: LLM -生成中文摘要
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 98
+      id: '1771920733127'
+      position:
+        x: 1105.2243236685395
+        y: 282
+      positionAbsolute:
+        x: 1105.2243236685395
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1771920733127'
+          - text
+        desc: ''
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: deepseek-chat
+          provider: deepseek
+        prompt_template:
+        - id: 51a0bd23-2dce-442e-9c24-0a852d07787c
+          role: system
+          text: ''
+        - id: a8c5e1f8-d2e4-412c-907d-10a47beeb409
+          role: user
+          text: '请根据以下论文摘要和类型，提取5-8个最相关的学术关键词。
+
+
+            论文摘要：
+
+            {{#1771920733127.text#}}
+
+
+            论文类型：
+
+            {{#1771920119266.text#}}
+
+            要求：
+
+            1. 优先选择学科领域的专业术语
+
+            2. 包含研究对象、研究方法、核心概念
+
+            3. 按重要性降序排列
+
+            4. 用分号（；）隔开
+
+            5. 避免过于宽泛的词汇（如"研究"、"分析"、"方法"）
+
+            6. 中英文混合优先（如：深度学习; Deep Learning）
+
+
+            请直接输出关键词列表，格式：关键词1; 关键词2; 关键词3; ...
+
+            不要有任何额外说明。'
+        selected: false
+        title: LLM -提取关键词
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 98
+      id: '1771920988490'
+      position:
+        x: 1470.3154110331084
+        y: 282
+      positionAbsolute:
+        x: 1470.3154110331084
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        outputs:
+        - value_selector:
+          - '1771920733127'
+          - text
+          variable: 摘要
+        - value_selector:
+          - '1771920988490'
+          - text
+          variable: 关键词
+        - value_selector:
+          - '1771944722131'
+          - output
+          variable: 完整报告
+        - value_selector:
+          - '1771950225619'
+          - body
+          variable: body
+        selected: false
+        title: 结束
+        type: end
+      height: 168
+      id: '1771942513919'
+      position:
+        x: 2759.7289314416826
+        y: 282
+      positionAbsolute:
+        x: 2759.7289314416826
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        template: '# 论文摘要报告
+
+
+          ---
+
+
+          ## 📝 摘要
+
+
+          {{ abstract }}
+
+
+          ---
+
+
+          ## 🔑 关键词
+
+
+          {{keywords}}
+
+
+          ---
+
+
+          ## 📊 论文信息
+
+
+          ```json
+
+          {{analysis}}'
+        title: 模板转换
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1771920733127'
+          - text
+          variable: abstract
+        - value_selector:
+          - '1771920988490'
+          - text
+          variable: keywords
+        - value_selector:
+          - '1771920119266'
+          - text
+          variable: analysis
+      height: 54
+      id: '1771944722131'
+      position:
+        x: 1787.996507596595
+        y: 282
+      positionAbsolute:
+        x: 1787.996507596595
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-534
+            key: abstract
+            type: text
+            value: '{{#1771920733127.text#}}'
+          - id: key-value-535
+            key: keywords
+            type: text
+            value: '{{#1771920988490.text#}}'
+          - id: key-value-536
+            key: report
+            type: text
+            value: '{{#1771944722131.output#}}'
+          - id: key-value-537
+            key: filename
+            type: text
+            value: 论文摘要报告
+          type: x-www-form-urlencoded
+        desc: ''
+        headers: ''
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: HTTP 请求
+        type: http-request
+        url: http://host.docker.internal:5002/save-report
+        variables: []
+      height: 110
+      id: '1771950225619'
+      position:
+        x: 2278.191353352768
+        y: 282
+      positionAbsolute:
+        x: 2278.191353352768
+        y: 282
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: -1483.8259581364537
+      y: -14.072758687810051
+      zoom: 0.8657365655196656
